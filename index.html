@@ -1,0 +1,255 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+  #wp-root { font-family: 'Nunito', sans-serif; padding: 1.5rem 1rem; max-width: 680px; margin: 0 auto; }
+  .wp-header { text-align: center; margin-bottom: 1.5rem; }
+  .wp-header h1 { font-size: 22px; font-weight: 800; color: #b07fb0; margin: 0 0 4px; }
+  .wp-header p { font-size: 13px; color: #b0a0b8; margin: 0; }
+  .wp-card {
+    background: #fdf4ff;
+    border: 1.5px solid #e8d5f5;
+    border-radius: 20px;
+    padding: 1.5rem 1.5rem 1.2rem;
+    min-height: 180px;
+    position: relative;
+    margin-bottom: 1.2rem;
+  }
+  .wp-badge {
+    display: inline-block;
+    background: #f3d6fa;
+    color: #9b59b6;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .wp-qnum { font-size: 12px; color: #c9a8e0; font-weight: 700; float: right; }
+  .wp-title { font-size: 15px; font-weight: 800; color: #9b6bbf; margin: 0 0 8px; }
+  .wp-body { font-size: 14px; color: #5a4a6a; line-height: 1.75; margin: 0; }
+  .wp-parts { margin-top: 10px; }
+  .wp-part { font-size: 14px; color: #5a4a6a; margin: 4px 0; padding-left: 8px; }
+  .wp-part span { font-weight: 700; color: #b07fb0; }
+  .wp-empty {
+    text-align: center; color: #c9a8e0; font-size: 15px;
+    padding: 2rem 0; font-weight: 600;
+  }
+  .wp-star { font-size: 28px; margin-bottom: 6px; }
+  .wp-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+  .btn-gen {
+    background: linear-gradient(135deg, #e8b4f8, #c9a0ea);
+    color: #5a2a7a;
+    border: none;
+    border-radius: 30px;
+    padding: 10px 26px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 10px #ddb8f533;
+  }
+  .btn-gen:hover { transform: translateY(-2px); box-shadow: 0 5px 16px #ddb8f555; }
+  .btn-gen:active { transform: scale(0.97); }
+  .btn-ans {
+    background: #fff0fa;
+    color: #c06080;
+    border: 1.5px solid #f5c0dc;
+    border-radius: 30px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: transform 0.15s;
+    display: none;
+  }
+  .btn-ans:hover { transform: translateY(-2px); background: #fde0f0; }
+  .btn-ans:active { transform: scale(0.97); }
+  .wp-answer {
+    background: #f0fbf4;
+    border: 1.5px solid #b8e8cc;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    margin-top: 0.8rem;
+    display: none;
+  }
+  .wp-answer-title { font-size: 13px; font-weight: 800; color: #4a9a6a; margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .wp-answer-body { font-size: 13.5px; color: #2e6645; line-height: 1.7; margin: 0; }
+  .wp-dots { display: flex; gap: 6px; justify-content: center; margin-top: 0.5rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8d5f5; transition: background 0.3s; }
+  .dot.active { background: #c080e0; }
+  .wp-hint { text-align: center; font-size: 12px; color: #c9a8e0; margin-top: 6px; }
+</style>
+
+<div id="wp-root">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">Sec 1 Math Word Problem Generator</h2>
+  <div class="wp-header">
+    <h1>Math Word Problems</h1>
+    <p>Tap the button to get a question!</p>
+  </div>
+
+  <div class="wp-card" id="wp-card">
+    <div class="wp-empty">
+      <div class="wp-star">🌸</div>
+      <div>Click <b>Generate</b> to get your first question!</div>
+    </div>
+  </div>
+
+  <div class="wp-actions">
+    <button class="btn-gen" onclick="generate()">✨ Generate Question</button>
+    <button class="btn-ans" id="btn-ans" onclick="showAnswer()">🔍 Show Answer</button>
+  </div>
+  <div class="wp-dots" id="dots"></div>
+  <div class="wp-hint" id="hint"></div>
+</div>
+
+<script>
+const Qs = [
+  {
+    badge: "Age Problem", num: "Q1",
+    title: "Amelia & Barry's Ages",
+    body: "Amelia is 3 times as old as Barry. Thirty years later, Amelia will be 18 years older than Barry.",
+    parts: [
+      { label: "(i)", text: "Find the age of Amelia when Barry was 2 years old." }
+    ],
+    answer: "Let Barry's age now = b, so Amelia's = 3b.\n30 years later: 3b + 30 = (b + 30) + 18 → 2b = 18 → b = 9.\nAmelia is now 27. When Barry was 2, Amelia was 27 − 7 = 20 years old."
+  },
+  {
+    badge: "Entrance Fees", num: "Q2",
+    title: "Museum of Eye Tricks",
+    body: "18 adult and child tickets were purchased for a total of $320. (Adult: $25, Child: $12, Family 2A+2C: $58)",
+    parts: [
+      { label: "(a)", text: "Find the number of adults and children in the group." },
+      { label: "(b)", text: "Calculate the maximum savings if they used family tickets instead." }
+    ],
+    answer: "(a) Let adults = a, children = 18 − a.\n25a + 12(18−a) = 320 → 13a = 104 → a = 8, children = 10.\n(b) Original: $320. With family tickets: 4 family packs (8A + 8C) = 4 × $58 = $232, plus 2 child tickets = $24. Total = $256. Savings = $320 − $256 = $64."
+  },
+  {
+    badge: "Pancakes", num: "Q3",
+    title: "Blueberry vs Plain Pancakes",
+    body: "A blueberry pancake costs $1.50 more than a plain pancake. The total cost of 8 blueberry and 12 plain pancakes is $66.",
+    parts: [
+      { label: "", text: "Find the cost of 12 blueberry pancakes and 8 plain pancakes." }
+    ],
+    answer: "Let plain = p, blueberry = p + 1.50.\n8(p+1.5) + 12p = 66 → 20p + 12 = 66 → p = $2.70, blueberry = $4.20.\n12 × $4.20 + 8 × $2.70 = $50.40 + $21.60 = $72."
+  },
+  {
+    badge: "Yoga or Pilates", num: "Q4",
+    title: "Community Centre Classes",
+    body: "Yoga has 4× as many people as pilates. If 3 people move from pilates to yoga, there are 5½× as many in yoga.",
+    parts: [
+      { label: "(i)", text: "Find the total number of people in both classes." },
+      { label: "(ii)", text: "State any assumption you have made." }
+    ],
+    answer: "(i) Let pilates = p, yoga = 4p.\n(4p + 3) = 5.5(p − 3) → 4p + 3 = 5.5p − 16.5 → 1.5p = 19.5 → p = 13.\nTotal = 4(13) + 13 = 65 people.\n(ii) Assumption: No one joins or leaves other than the 3 switching classes."
+  },
+  {
+    badge: "Units Conversion", num: "Q5",
+    title: "Singapore–Shanghai Flight",
+    body: "A flight is p hours q minutes long. T is the flight time in hours.",
+    parts: [
+      { label: "", text: "Write a formula for T in terms of p and q." }
+    ],
+    answer: "T = p + q/60"
+  },
+  {
+    badge: "Units Conversion", num: "Q6",
+    title: "Speed: km/h to m/s",
+    body: "To convert km/h to m/s, multiply by 1000 and divide by 3600. Let x km/h = y m/s.",
+    parts: [
+      { label: "(i)", text: "Write an equation connecting x and y." },
+      { label: "(ii)", text: "Hence, convert 72 km/h into m/s." }
+    ],
+    answer: "(i) y = x × 1000 ÷ 3600 = x/3.6  (or y = 5x/18)\n(ii) 72 ÷ 3.6 = 20 m/s"
+  },
+  {
+    badge: "Salary", num: "Q7",
+    title: "Car Salesman's Pay",
+    body: "A salesman earns a basic salary of $2100/month plus $880 per car sold. T = total monthly pay, n = cars sold.",
+    parts: [
+      { label: "(i)", text: "Write an equation connecting T and n." },
+      { label: "(ii)", text: "How many cars did he sell if he received $6500?" }
+    ],
+    answer: "(i) T = 2100 + 880n\n(ii) 6500 = 2100 + 880n → 880n = 4400 → n = 5 cars"
+  },
+  {
+    badge: "School Uniform", num: "Q8",
+    title: "Purchase of School Uniform",
+    body: "Blouse = $x, Skirt = $(2x+1), T-shirt = $(x−3). Mrs Lee paid $130.50 for 4 blouses, 2 skirts, 3 T-shirts.",
+    parts: [
+      { label: "", text: "Find the total cost of 5 blouses, 2 skirts and 4 T-shirts." }
+    ],
+    answer: "4x + 2(2x+1) + 3(x−3) = 130.50\n4x + 4x + 2 + 3x − 9 = 130.50\n11x − 7 = 130.50 → x = 12.50\n5(12.5) + 2(26) + 4(9.5) = 62.5 + 52 + 38 = $152.50"
+  },
+  {
+    badge: "Cycling", num: "Q9",
+    title: "Sam's Cycling Trip",
+    body: "Sam walks 15 min at 4 km/h to a kiosk, cycles 40 min, then walks back at 4 km/h. Total distance = 22 km.",
+    parts: [
+      { label: "", text: "Find Sam's average cycling speed." }
+    ],
+    answer: "Walking distance each way = 4 × (15/60) = 1 km. Total walking = 2 km.\nCycling distance = 22 − 2 = 20 km.\nSpeed = 20 ÷ (40/60) = 20 × 1.5 = 30 km/h"
+  },
+  {
+    badge: "Travel", num: "Q10",
+    title: "Rodney's Road Journey",
+    body: "Rodney drives 280 km at speed v, then 240 km at (v−10) km/h. Both parts take the same time.",
+    parts: [
+      { label: "", text: "Find Rodney's average speed for the first part of his journey." }
+    ],
+    answer: "280/v = 240/(v−10)\n280(v−10) = 240v\n280v − 2800 = 240v\n40v = 2800 → v = 70 km/h"
+  }
+];
+
+let current = null, seen = [];
+
+function getNext() {
+  if (seen.length === Qs.length) seen = [];
+  let pool = Qs.filter((_, i) => !seen.includes(i));
+  let idx = Qs.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+  seen.push(idx);
+  return idx;
+}
+
+function updateDots() {
+  const d = document.getElementById('dots');
+  d.innerHTML = Qs.map((_, i) => `<div class="dot${seen.includes(i) ? ' active' : ''}"></div>`).join('');
+  document.getElementById('hint').textContent = seen.length + ' of ' + Qs.length + ' questions seen this round';
+}
+
+function generate() {
+  let idx = getNext();
+  current = Qs[idx];
+  const ans = document.getElementById('wp-answer');
+  if (ans) ans.style.display = 'none';
+
+  const card = document.getElementById('wp-card');
+  card.innerHTML = `
+    <div>
+      <span class="wp-badge">${current.badge}</span>
+      <span class="wp-qnum">${current.num} / Q${Qs.indexOf(current)+1}</span>
+    </div>
+    <div class="wp-title">${current.title}</div>
+    <p class="wp-body">${current.body}</p>
+    <div class="wp-parts">
+      ${current.parts.map(p => `<div class="wp-part">${p.label ? '<span>'+p.label+'</span> ' : ''}${p.text}</div>`).join('')}
+    </div>
+    <div class="wp-answer" id="wp-answer" style="display:none">
+      <div class="wp-answer-title">Answer</div>
+      <pre class="wp-answer-body" style="white-space:pre-wrap;margin:0;font-family:inherit">${current.answer}</pre>
+    </div>
+  `;
+  document.getElementById('btn-ans').style.display = 'inline-block';
+  updateDots();
+}
+
+function showAnswer() {
+  const a = document.getElementById('wp-answer');
+  if (a) a.style.display = a.style.display === 'none' ? 'block' : 'none';
+}
+
+updateDots();
+</script>
